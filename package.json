@@ -1,0 +1,1 @@
+{"description":"IDR-first Stellar payment standee for Indonesian micro-merchants (SEP-0007 + Horizon auto-reconciliation)","devDependencies":{"@stellar/stellar-sdk":"^13.0.0"},"license":"MIT","name":"warungbridge","private":true,"scripts":{"serve":"python3 -m http.server 4173","test":"node --test"},"type":"module","version":"0.1.0","dependencies":{"qrcode":"^1.5.3"}}

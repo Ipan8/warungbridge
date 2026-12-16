@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WarungBridge — IDR-first Stellar payment standee</title>
+<meta name="description" content="Price in rupiah, get paid on Stellar. SEP-0007 payment QR with automatic on-chain reconciliation for Indonesian micro-merchants.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2746%27 fill=%27%230b6e5d%27/%3E%3Ccircle cx=%2768%27 cy=%2768%27 r=%2722%27 fill=%27%23e8a33d%27/%3E%3C/svg%3E">
+<script src="vendor/qrcode.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span>WarungBridge</div>
+  <div class="net-badge" id="netBadge">Stellar testnet</div>
+</header>
+
+<main class="layout">
+  <section class="panel form-panel" aria-labelledby="formTitle">
+    <h1 id="formTitle">Price in rupiah.<br>Get paid on Stellar.</h1>
+    <p class="lede">Indonesian micro-merchants already live on QR codes. WarungBridge turns a rupiah price into a Stellar payment QR, then watches the network and confirms the exact order when it lands — no screenshots, no guessing.</p>
+
+    <form id="orderForm" novalidate>
+      <label>Shop name
+        <input id="shop" type="text" value="Landoo Tie-Dye" maxlength="40" autocomplete="off">
+      </label>
+      <label>Item
+        <input id="item" type="text" value="Handmade tie-dye shirt" maxlength="60" autocomplete="off">
+      </label>
+      <div class="row">
+        <label>Price (IDR)
+          <input id="idr" type="number" value="150000" min="1" step="500" inputmode="numeric">
+        </label>
+        <label>Rate (IDR / 1 <span id="rateAsset">XLM</span>)
+          <input id="rate" type="number" value="16000" min="1" step="any" inputmode="decimal">
+        </label>
+      </div>
+      <div class="row">
+        <label>Asset
+          <select id="asset">
+            <option value="XLM" selected>XLM</option>
+            <option value="USDC">USDC (issuer required)</option>
+          </select>
+        </label>
+        <label id="issuerWrap" hidden>USDC issuer
+          <input id="issuer" type="text" placeholder="G…" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <label>Your Stellar address
+        <input id="destination" type="text" placeholder="G…" autocomplete="off" spellcheck="false">
+        <span class="hint" id="destHint">Demo address prefilled — replace it with your own to receive payments.</span>
+      </label>
+      <p class="error" id="formError" role="alert" hidden></p>
+      <button type="submit" class="primary">Create payment QR</button>
+      <button type="button" class="ghost" id="newOrderBtn">New order id</button>
+    </form>
+
+    <div class="how">
+      <h2>How it settles</h2>
+      <ol>
+        <li>Buyer scans the QR with any SEP-0007 wallet (Freighter, LOBSTR, xBull…).</li>
+        <li>The order id rides along as the transaction memo.</li>
+        <li>WarungBridge polls Horizon and matches amount + memo to this order.</li>
+        <li>You get a bilingual receipt you can paste into WhatsApp.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="panel standee-panel" aria-labelledby="standeeTitle">
+    <div class="standee" id="standee">
+      <div class="standee-head">
+        <div class="standee-shop" id="sShop">Landoo Tie-Dye</div>
+        <div class="standee-item" id="sItem">Handmade tie-dye shirt</div>
+      </div>
+      <canvas id="qr" width="280" height="280" aria-label="Stellar payment QR code"></canvas>
+      <div class="standee-amount"><span id="sAssetAmount">9.375 XLM</span><span class="standee-idr" id="sIdr">Rp150.000</span></div>
+      <div class="standee-order">Order <code id="sOrder">—</code> · scan with a Stellar wallet</div>
+      <div class="status waiting" id="statusBox">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">Waiting for payment…</span>
+      </div>
+      <div class="receipt" id="receipt" hidden></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="copyLinkBtn">Copy payment link</button>
+      <button type="button" id="copyUriBtn">Copy SEP-0007 URI</button>
+      <button type="button" id="printBtn">Print standee</button>
+      <button type="button" id="checkBtn">Check now</button>
+    </div>
+    <p class="uri" id="uriText" title="SEP-0007 URI"></p>
+    <p class="fineprint">Testnet demo. The exchange rate is set by the merchant — WarungBridge does not quote FX. Payments are verified against public Horizon data; nothing here custodies funds.</p>
+  </section>
+</main>
+
+<footer>Built for Build Your Bridge (Stellar Chile · Stellar Türkiye · Rise In) — Payments &amp; Remittances track. Open source, MIT.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
