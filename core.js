@@ -94,6 +94,26 @@ export function paymentMatchesOrder(record, txMemo, order) {
   return true;
 }
 
+/**
+ * Classify a Horizon payment against an order, including edge cases.
+ * order may carry `expiresAt` (ms epoch; the merchant rate is honoured for
+ * 5 minutes). `seenTxHashes` holds transaction hashes already reconciled,
+ * so the same memo paid twice is flagged instead of double-counted.
+ * Returns: "paid" | "underpaid" | "overpaid" | "duplicate" | "expired" | "mismatch".
+ */
+export function paymentVerdict(record, txMemo, order, { now = Date.now(), seenTxHashes = new Set() } = {}) {
+  if (!record || record.type !== "payment") return "mismatch";
+  if (record.to !== order.destination) return "mismatch";
+  const recordAsset = record.asset_type === "native" ? "XLM" : record.asset_code;
+  if (recordAsset !== order.assetCode) return "mismatch";
+  if (order.memo && txMemo !== order.memo) return "mismatch";
+  if (record.transaction_hash && seenTxHashes.has(record.transaction_hash)) return "duplicate";
+  if (order.expiresAt && now > order.expiresAt) return "expired";
+  const diff = parseFloat(record.amount) - order.amount;
+  if (Math.abs(diff) <= 1e-7) return "paid";
+  return diff < 0 ? "underpaid" : "overpaid";
+}
+
 /** Encode/decode a shareable order into a URL hash fragment. */
 export function encodeOrder(order) {
   return btoa(unescape(encodeURIComponent(JSON.stringify(order))))

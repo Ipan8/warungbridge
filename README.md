@@ -4,7 +4,8 @@
 
 Indonesia runs on QR codes: 71.91 million QRIS users and 51.31 million merchants
 (October 2026), almost all of them micro and small businesses. But QRIS stops at
-the border. A warung, craft seller, or family shop that wants to sell to a buyer
+the border: it settles only between Indonesian accounts, so a buyer in another
+country cannot pay a QRIS sticker at all. A warung, craft seller, or family shop that wants to sell to a buyer
 abroad — or receive money from a relative working overseas (Indonesia receives
 roughly US$17.6B a year in remittances) — falls back to screenshots and
 "did it arrive yet?" messages.
@@ -20,6 +21,13 @@ WarungBridge is a payment standee for that merchant:
    **Paid** and produces a bilingual (English/Indonesian) receipt ready to paste
    into WhatsApp.
 4. The standee is printable for the shop counter, like a QRIS sticker.
+5. Cash-out: the merchant holds XLM/USDC in their own wallet and converts to
+   rupiah through a SEP-24 anchor (interactive deposit/withdrawal) when they
+   need local money. Anchor integration is roadmap; the balance is never
+   custodied by WarungBridge.
+
+Pure Classic Stellar: no custody and no smart contract to audit — SEP-0007
+payment requests plus Horizon reconciliation only.
 
 Built for **Build Your Bridge** (Stellar Chile · Stellar Türkiye · Rise In),
 Payments & Remittances track.
@@ -42,7 +50,7 @@ No build step. Any static server works:
 ```bash
 npm run serve          # python3 -m http.server 4173
 # open http://localhost:4173
-npm test               # node --test, 7 unit tests over core.js
+npm test               # node --test, 10 unit tests over core.js
 ```
 
 To reproduce the demo payment on a fresh testnet account:
@@ -75,7 +83,12 @@ XLM and USDC (with issuer) support, address checksum validation. Testnet.
 **Not yet (honest list):** mainnet switch, a Soroban escrow/split contract for
 family remittances, live FX rate suggestion, and SEP-24 anchor cash-out to IDR.
 The merchant-set rate is deliberate for the MVP: the merchant, not an oracle,
-decides what a rupiah price means today.
+decides what a rupiah price means today. Each order honours that rate for
+**5 minutes** (`expiresAt`); after the window the order is flagged expired
+instead of settling at a stale price, so FX movement risk sits with a fresh
+quote, not a silent loss. Underpayments, overpayments, duplicate memo
+payments (same tx hash seen twice), and expired orders are classified
+explicitly (`paymentVerdict`) rather than silently accepted.
 
 ## Why this is not another payment link
 

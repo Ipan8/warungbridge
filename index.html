@@ -18,7 +18,7 @@
 <main class="layout">
   <section class="panel form-panel" aria-labelledby="formTitle">
     <h1 id="formTitle">Price in rupiah.<br>Get paid on Stellar.</h1>
-    <p class="lede">Indonesian micro-merchants already live on QR codes. WarungBridge turns a rupiah price into a Stellar payment QR, then watches the network and confirms the exact order when it lands — no screenshots, no guessing.</p>
+    <p class="lede">Indonesian micro-merchants already live on QR codes, but QRIS only settles inside Indonesia — a buyer abroad cannot pay a QRIS sticker. WarungBridge turns a rupiah price into a Stellar payment QR, then watches the network and confirms the exact order when it lands — no screenshots, no guessing.</p>
 
     <form id="orderForm" novalidate>
       <label>Shop name
@@ -31,7 +31,7 @@
         <label>Price (IDR)
           <input id="idr" type="number" value="150000" min="1" step="500" inputmode="numeric">
         </label>
-        <label>Rate (IDR / 1 <span id="rateAsset">XLM</span>)
+        <label>Rate (IDR/<span id="rateAsset">XLM</span>)
           <input id="rate" type="number" value="16000" min="1" step="any" inputmode="decimal">
         </label>
       </div>
@@ -62,6 +62,7 @@
         <li>The order id rides along as the transaction memo.</li>
         <li>WarungBridge polls Horizon and matches amount + memo to this order.</li>
         <li>You get a bilingual receipt you can paste into WhatsApp.</li>
+        <li>Cash out to rupiah through a SEP-24 anchor when you need local money (roadmap integration; the wallet balance is yours meanwhile).</li>
       </ol>
     </div>
   </section>
@@ -89,7 +90,7 @@
       <button type="button" id="checkBtn">Check now</button>
     </div>
     <p class="uri" id="uriText" title="SEP-0007 URI"></p>
-    <p class="fineprint">Testnet demo. The exchange rate is set by the merchant — WarungBridge does not quote FX. Payments are verified against public Horizon data; nothing here custodies funds.</p>
+    <p class="fineprint">Testnet demo. Pure Classic Stellar — no custody, no smart contract to audit. The exchange rate is set by the merchant and honoured for 5 minutes per order; WarungBridge does not quote FX, so price risk after that window is the merchant's. Payments are verified against public Horizon data.</p>
   </section>
 </main>
 
